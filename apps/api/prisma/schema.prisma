@@ -1,0 +1,270 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserStatus {
+  ACTIVE
+  SUSPENDED
+}
+
+enum WorkspaceRole {
+  OWNER
+  EDITOR
+  VIEWER
+}
+
+enum ProjectStatus {
+  ACTIVE
+  ARCHIVED
+}
+
+enum ManuscriptNodeType {
+  VOLUME
+  CHAPTER
+  SCENE
+}
+
+enum ManuscriptNodeStatus {
+  PLANNED
+  DRAFTING
+  REVIEW_REQUIRED
+  CONFIRMED
+}
+
+enum StoryEntityType {
+  CHARACTER
+  LOCATION
+  ITEM
+  RULE
+}
+
+enum StoryEntityStatus {
+  DRAFT
+  CONFIRMED
+  ARCHIVED
+}
+
+enum StoryThreadType {
+  MYSTERY
+  RELATIONSHIP
+  ITEM
+  OTHER
+}
+
+enum StoryThreadStatus {
+  OPEN
+  ADVANCING
+  RESOLVED
+  ARCHIVED
+}
+
+model User {
+  id              String           @id @db.Uuid
+  email           String           @unique @db.VarChar(320)
+  displayName     String           @map("display_name") @db.VarChar(80)
+  passwordHash    String           @map("password_hash")
+  status          UserStatus       @default(ACTIVE)
+  memberships     Membership[]
+  refreshSessions RefreshSession[]
+  projectsCreated Project[]        @relation("ProjectCreator")
+  draftRevisions  DraftRevision[]
+  auditLogs       AuditLog[]
+  createdAt       DateTime         @default(now()) @map("created_at")
+  updatedAt       DateTime         @updatedAt @map("updated_at")
+
+  @@map("users")
+}
+
+model Workspace {
+  id          String       @id @db.Uuid
+  name        String       @db.VarChar(120)
+  memberships Membership[]
+  projects    Project[]
+  createdAt   DateTime     @default(now()) @map("created_at")
+  updatedAt   DateTime     @updatedAt @map("updated_at")
+
+  @@map("workspaces")
+}
+
+model Membership {
+  workspaceId String        @map("workspace_id") @db.Uuid
+  userId      String        @map("user_id") @db.Uuid
+  role        WorkspaceRole @default(EDITOR)
+  workspace   Workspace     @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  user        User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt   DateTime      @default(now()) @map("created_at")
+
+  @@id([workspaceId, userId])
+  @@index([userId])
+  @@map("memberships")
+}
+
+model Project {
+  id                String           @id @db.Uuid
+  workspaceId       String           @map("workspace_id") @db.Uuid
+  createdById       String           @map("created_by_id") @db.Uuid
+  title             String           @db.VarChar(160)
+  description       String?          @db.VarChar(1000)
+  status            ProjectStatus    @default(ACTIVE)
+  settings          Json             @default("{}")
+  lastOpenedSceneId String?          @map("last_opened_scene_id") @db.Uuid
+  workspace         Workspace        @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  createdBy         User             @relation("ProjectCreator", fields: [createdById], references: [id], onDelete: Restrict)
+  manuscriptNodes   ManuscriptNode[]
+  storyEntities     StoryEntity[]
+  storyThreads      StoryThread[]
+  createdAt         DateTime         @default(now()) @map("created_at")
+  updatedAt         DateTime         @updatedAt @map("updated_at")
+  deletedAt         DateTime?        @map("deleted_at")
+
+  @@index([workspaceId, updatedAt])
+  @@index([createdById])
+  @@map("projects")
+}
+
+model ManuscriptNode {
+  id        String               @id @db.Uuid
+  projectId String               @map("project_id") @db.Uuid
+  parentId  String?              @map("parent_id") @db.Uuid
+  type      ManuscriptNodeType
+  title     String               @db.VarChar(200)
+  position  Int                  @default(0)
+  status    ManuscriptNodeStatus @default(PLANNED)
+  version   Int                  @default(0)
+  project   Project              @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  parent    ManuscriptNode?      @relation("NodeTree", fields: [parentId], references: [id], onDelete: Cascade)
+  children  ManuscriptNode[]     @relation("NodeTree")
+  scenePlan ScenePlan?
+  document  SceneDocument?
+  revisions DraftRevision[]
+  createdAt DateTime             @default(now()) @map("created_at")
+  updatedAt DateTime             @updatedAt @map("updated_at")
+
+  @@unique([parentId, position])
+  @@index([projectId, type, position])
+  @@map("manuscript_nodes")
+}
+
+model ScenePlan {
+  sceneId   String         @id @map("scene_id") @db.Uuid
+  goal      String         @default("") @db.VarChar(1000)
+  obstacle  String         @default("") @db.VarChar(1000)
+  turn      String         @default("") @db.VarChar(1000)
+  result    String         @default("") @db.VarChar(1000)
+  pov       String         @default("") @db.VarChar(200)
+  location  String         @default("") @db.VarChar(300)
+  storyTime String         @default("") @map("story_time") @db.VarChar(200)
+  scene     ManuscriptNode @relation(fields: [sceneId], references: [id], onDelete: Cascade)
+  createdAt DateTime       @default(now()) @map("created_at")
+  updatedAt DateTime       @updatedAt @map("updated_at")
+
+  @@map("scene_plans")
+}
+
+model SceneDocument {
+  sceneId             String         @id @map("scene_id") @db.Uuid
+  currentRevisionId   String         @unique @map("current_revision_id") @db.Uuid
+  confirmedRevisionId String?        @map("confirmed_revision_id") @db.Uuid
+  scene               ManuscriptNode @relation(fields: [sceneId], references: [id], onDelete: Cascade)
+  currentRevision     DraftRevision  @relation("CurrentRevision", fields: [currentRevisionId], references: [id], onDelete: Restrict)
+  confirmedRevision   DraftRevision? @relation("ConfirmedRevision", fields: [confirmedRevisionId], references: [id], onDelete: Restrict)
+  createdAt           DateTime       @default(now()) @map("created_at")
+  updatedAt           DateTime       @updatedAt @map("updated_at")
+
+  @@map("scene_documents")
+}
+
+model DraftRevision {
+  id             String          @id @db.Uuid
+  sceneId        String          @map("scene_id") @db.Uuid
+  parentId       String?         @map("parent_id") @db.Uuid
+  authorId       String          @map("author_id") @db.Uuid
+  idempotencyKey String          @unique @map("idempotency_key") @db.VarChar(100)
+  content        Json
+  plainText      String          @map("plain_text")
+  checksum       String          @db.Char(64)
+  wordCount      Int             @default(0) @map("word_count")
+  scene          ManuscriptNode  @relation(fields: [sceneId], references: [id], onDelete: Cascade)
+  parent         DraftRevision?  @relation("RevisionTree", fields: [parentId], references: [id], onDelete: SetNull)
+  children       DraftRevision[] @relation("RevisionTree")
+  author         User            @relation(fields: [authorId], references: [id], onDelete: Restrict)
+  currentFor     SceneDocument[] @relation("CurrentRevision")
+  confirmedFor   SceneDocument[] @relation("ConfirmedRevision")
+  createdAt      DateTime        @default(now()) @map("created_at")
+
+  @@index([sceneId, createdAt])
+  @@map("draft_revisions")
+}
+
+model StoryEntity {
+  id           String            @id @db.Uuid
+  projectId    String            @map("project_id") @db.Uuid
+  type         StoryEntityType
+  name         String            @db.VarChar(160)
+  status       StoryEntityStatus @default(DRAFT)
+  summary      String            @default("") @db.VarChar(2000)
+  details      Json              @default("{}")
+  sourceNodeId String?           @map("source_node_id") @db.Uuid
+  project      Project           @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  createdAt    DateTime          @default(now()) @map("created_at")
+  updatedAt    DateTime          @updatedAt @map("updated_at")
+
+  @@unique([projectId, type, name])
+  @@index([projectId, status, type])
+  @@map("story_entities")
+}
+
+model StoryThread {
+  id                  String            @id @db.Uuid
+  projectId           String            @map("project_id") @db.Uuid
+  title               String            @db.VarChar(200)
+  type                StoryThreadType   @default(OTHER)
+  status              StoryThreadStatus @default(OPEN)
+  description         String            @default("") @db.VarChar(2000)
+  startNodeId         String?           @map("start_node_id") @db.Uuid
+  plannedPayoffNodeId String?           @map("planned_payoff_node_id") @db.Uuid
+  project             Project           @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  createdAt           DateTime          @default(now()) @map("created_at")
+  updatedAt           DateTime          @updatedAt @map("updated_at")
+
+  @@unique([projectId, title])
+  @@index([projectId, status])
+  @@map("story_threads")
+}
+
+model RefreshSession {
+  id           String    @id @db.Uuid
+  userId       String    @map("user_id") @db.Uuid
+  tokenHash    String    @unique @map("token_hash") @db.Char(64)
+  userAgent    String?   @map("user_agent") @db.VarChar(500)
+  ipAddress    String?   @map("ip_address") @db.VarChar(64)
+  expiresAt    DateTime  @map("expires_at")
+  revokedAt    DateTime? @map("revoked_at")
+  replacedById String?   @map("replaced_by_id") @db.Uuid
+  user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt    DateTime  @default(now()) @map("created_at")
+
+  @@index([userId, expiresAt])
+  @@map("refresh_sessions")
+}
+
+model AuditLog {
+  id           String   @id @db.Uuid
+  actorId      String?  @map("actor_id") @db.Uuid
+  action       String   @db.VarChar(120)
+  resourceType String   @map("resource_type") @db.VarChar(80)
+  resourceId   String?  @map("resource_id") @db.Uuid
+  requestId    String?  @map("request_id") @db.VarChar(80)
+  metadata     Json     @default("{}")
+  actor        User?    @relation(fields: [actorId], references: [id], onDelete: SetNull)
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  @@index([actorId, createdAt])
+  @@index([resourceType, resourceId])
+  @@map("audit_logs")
+}

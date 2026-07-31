@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>B · 折线导航带</title>
+  <link rel="stylesheet" href="_shared.css" />
+  <style>
+    :root { --sidebar: 188px; --inspector: 286px; }
+    .app { grid-template-rows: 52px minmax(0,1fr); }
+    .layout { grid-template-columns: var(--sidebar) minmax(0,1fr) var(--inspector); }
+    .workspace { display:grid; grid-template-rows: 64px minmax(0,1fr) 50px; }
+    .fold-map { height:64px; background:var(--paper); }
+    .fold-cell { padding:10px 14px 8px 24px; }
+    .fold-cell b { font-size:10px; }
+    .fold-cell.active { background:var(--gold); }
+    .editor-split { display:grid; grid-template-columns: 76px minmax(0,1fr); min-height:0; }
+    .rail { display:flex; flex-direction:column; align-items:center; gap:8px; padding:12px 8px; background:#f3f4f2; border-right:1px solid var(--line); }
+    .rail button { width:48px; min-height:44px; background:transparent; border:1px solid transparent; font:9px ui-monospace,monospace; }
+    .rail button.active { background:var(--valley); border-color:var(--valley-strong); clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%); }
+    .editor-column { display:grid; grid-template-rows:42px minmax(0,1fr); min-width:0; min-height:0; }
+    .manuscript { width:min(700px,calc(100% - 32px)); }
+    .inspector { background:#f7f7f6; }
+    .inspector-head { background:#f7f7f6; }
+    .dependency-list { padding:14px; }
+    .dependency { display:grid; grid-template-columns:40px 1fr; gap:10px; padding:11px 0; border-bottom:1px solid var(--line); }
+    .dependency b { display:grid; place-items:center; height:28px; background:var(--valley); clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%); font:9px ui-monospace,monospace; }
+    .dependency strong { font-size:11px; }
+    .dependency small { display:block; margin-top:4px; color:var(--muted); font-size:10px; }
+    @media (max-width:900px) {
+      .editor-split { grid-template-columns:minmax(0,1fr); }
+      .rail { display:none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar"><div class="brand"><span class="brand-mark"></span><div><strong>长篇创作台</strong><small>DEPLOY / WRITE</small></div></div><div class="crumb"><strong>雾港来信</strong><span>第三章 · 雨夜病历</span></div><div class="top-actions"><span class="status">CANON V12 · 已保存</span><button class="outline-button">影响范围</button><button class="icon-btn">···</button></div></header>
+    <div class="layout">
+      <aside class="sidebar"><div class="project"><small>当前项目</small><strong>雾港来信</strong></div><nav class="nav"><button>总览</button><button class="active">写作 <b>02</b></button><button>规划</button><button>圣经</button><button>伏笔 <b>04</b></button><button>审校 <b>01</b></button></nav><div class="section-label"><span>章节</span><span>展开</span></div><div class="chapter-list"><button>01 没有寄出的信</button><button>02 东楼名单</button><button class="current">03 雨夜病历 <span>草稿</span></button><button>04 地下层</button></div></aside>
+      <main class="workspace">
+        <div class="fold-map"><button class="fold-cell locked"><b>01 潜入病院</b><small>锁定</small></button><button class="fold-cell active"><b>02 被调换的病历</b><small>正在写 · 1368 字</small></button><button class="fold-cell mountain"><b>03 巡楼者</b><small>待写</small></button><button class="fold-cell"><b>04 不再报警</b><small>草稿</small></button></div>
+        <div class="editor-split"><nav class="rail" aria-label="写作工具"><button class="active">正文</button><button>计划</button><button>事实</button><button>批注</button><span class="spacer"></span><button>版本</button></nav><div class="editor-column"><div class="editor-toolbar"><button class="tool">↶</button><button class="tool">↷</button><button class="tool"><b>B</b></button><button class="tool"><i>I</i></button><button class="tool">引用</button><span class="spacer"></span><span class="word-count">V-02 / 本场景 1368 字</span></div><div class="manuscript-scroll"><article class="manuscript" contenteditable="true"><div class="scene-id">V-02 / 第三日 23:10 / 青岚病院</div><h1>被调换的病历</h1><p>封存档案室比林默记忆中的窄。两排铁柜把过道挤成一条缝，顶灯只亮了一半，剩下的灯管在雨声里断续嗡鸣。</p><p>他按目录找到第七柜。编号 94-17 的抽屉没有上锁，里面却不是陆遥的病历，而是一份三年前的设备报修单。</p><p>走廊尽头传来钥匙碰撞的轻响。林默把报修单塞回原位，指尖碰到抽屉内侧一小块翘起的胶带。胶带下面压着半张复印纸，只剩签名栏完整。</p><p><span class="highlight">他认得那两个字。林默。不是相似的笔迹，也不是同名的人。</span></p><p>脚步声在门外停下。林默关掉手电，第一次没有去摸手机。他知道自己不能报警，至少今晚不能。</p></article></div></div></div>
+        <div class="agent-bar"><strong>Agent</strong><button>讨论</button><button>规划</button><button>续写</button><button class="active">审校</button><button>修改</button><span class="spacer"></span><button class="gold-button">展开审校 →</button></div>
+      </main>
+      <aside class="inspector"><div class="inspector-head"><strong>关联折面</strong><span class="scene-id">V-02</span></div><div class="tabs"><button class="active">依赖</button><button>约束</button><button>历史</button></div><div class="dependency-list"><div class="dependency"><b>F-31</b><div><strong>陆遥病历已被调换</strong><small>正式事实 · 第 2 章 04 段</small></div></div><div class="dependency"><b>P-07</b><div><strong>林默与三年前事故有关</strong><small>开放伏笔 · 计划第 18 章回收</small></div></div><div class="dependency"><b>K-12</b><div><strong>林默尚不知道真凶身份</strong><small>人物知识边界 · 阻断约束</small></div></div></div><section class="panel"><h3>本次展开结果</h3><div class="evidence">修改该段将影响 1 条人物状态、1 个开放伏笔，不改变已锁定场景。</div></section><section class="panel"><button class="gold-button">查看影响图 →</button></section></aside>
+    </div>
+  </div>
+</body>
+</html>

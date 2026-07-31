@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>D · 依赖展开图</title>
+  <link rel="stylesheet" href="_shared.css" />
+  <style>
+    :root { --sidebar:208px; }
+    .app { grid-template-rows:52px minmax(0,1fr); }
+    .layout { grid-template-columns:var(--sidebar) minmax(0,1fr); }
+    .workspace { display:grid; grid-template-rows:minmax(260px,36vh) minmax(0,1fr); background:#e9ebe9; }
+    .structure-field { display:grid; grid-template-columns:minmax(0,1fr) 300px; min-height:0; background:var(--paper); border-bottom:1px solid var(--ink); }
+    .graph { position:relative; min-width:0; overflow:hidden; background:linear-gradient(150deg,transparent 0 48%,rgba(207,224,242,.5) 49% 50%,transparent 51%) 0 0/120px 80px, linear-gradient(30deg,transparent 0 48%,rgba(185,182,174,.4) 49% 50%,transparent 51%) 0 0/120px 80px; }
+    .graph-title { position:absolute; top:18px; left:22px; }
+    .graph-title strong { display:block; font-size:16px; }
+    .graph-title small { display:block; margin-top:5px; color:var(--muted); font:10px ui-monospace,monospace; }
+    .node { position:absolute; display:flex; flex-direction:column; justify-content:center; width:140px; height:66px; padding:10px 18px; background:var(--paper); border:1px solid var(--ink); clip-path:polygon(14px 0,100% 0,calc(100% - 14px) 100%,0 100%); }
+    .node b { font-size:11px; }
+    .node small { margin-top:6px; color:var(--muted); font:9px ui-monospace,monospace; }
+    .node.current { left:40%; top:45%; background:var(--gold); }
+    .node.n1 { left:12%; top:58%; }.node.n2 { left:27%; top:18%; background:var(--valley); }.node.n3 { right:12%; top:18%; }.node.n4 { right:8%; bottom:12%; background:#f3f4f2; }
+    .connector { position:absolute; height:1px; background:var(--line-dark); transform-origin:left; }
+    .c1 { left:21%; top:65%; width:23%; transform:rotate(-8deg); }.c2 { left:35%; top:34%; width:17%; transform:rotate(34deg); }.c3 { left:51%; top:55%; width:30%; transform:rotate(-24deg); }.c4 { left:51%; top:60%; width:31%; transform:rotate(17deg); }
+    .structure-aside { padding:18px; border-left:1px solid var(--line); overflow:auto; }
+    .structure-aside h2 { margin:0 0 6px; font-size:16px; }.structure-aside > p { margin:0 0 16px; color:var(--muted); font-size:11px; line-height:1.5; }
+    .impact { display:flex; justify-content:space-between; padding:10px 0; border-top:1px solid var(--line); font-size:11px; }.impact b { font:10px ui-monospace,monospace; }
+    .lower { display:grid; grid-template-columns:minmax(0,1fr) 310px; min-height:0; }
+    .editor-column { display:grid; grid-template-rows:42px minmax(0,1fr) 50px; min-width:0; min-height:0; }
+    .manuscript { width:min(760px,calc(100% - 36px)); margin:18px auto; padding-top:40px; }
+    .review-drawer { overflow:auto; background:var(--paper); border-left:1px solid var(--line); }
+    @media (max-width:900px) {
+      .workspace { grid-template-rows:220px minmax(0,1fr); }
+      .structure-field, .lower { grid-template-columns:minmax(0,1fr); }
+      .structure-aside, .review-drawer { display:none; }
+      .node { width:112px; height:56px; padding:8px 12px; }
+      .node.n3 { right:4%; }.node.n4 { right:2%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar"><div class="brand"><span class="brand-mark"></span><div><strong>长篇创作台</strong><small>IMPACT DEPLOY</small></div></div><div class="crumb"><span>雾港来信</span><span>/</span><strong>03 雨夜病历 · 场景 02</strong></div><div class="top-actions"><input class="search" placeholder="搜索结构或正文"/><span class="status">已保存</span><button class="gold-button">提交本章 →</button></div></header>
+    <div class="layout">
+      <aside class="sidebar"><div class="project"><small>演示项目 · 正式事实 v12</small><strong>雾港来信</strong></div><nav class="nav"><button>作品总览</button><button class="active">写作工作台 <b>02</b></button><button>章节规划</button><button>小说圣经</button><button>伏笔轨道 <b>04</b></button><button>连续性审校 <b>01</b></button></nav><div class="section-label"><span>第一部 · 潮痕</span><span>＋</span></div><div class="chapter-list"><button>01 没有寄出的信</button><button>02 东楼名单</button><button class="current">03 雨夜病历 <span>草稿</span></button><button>04 地下层</button></div></aside>
+      <main class="workspace">
+        <section class="structure-field"><div class="graph"><div class="graph-title"><strong>当前段落的结构影响</strong><small>选择节点可展开来源、受影响章节和回退边界</small></div><span class="connector c1"></span><span class="connector c2"></span><span class="connector c3"></span><span class="connector c4"></span><button class="node n1"><b>场景 01 · 潜入病院</b><small>LOCKED</small></button><button class="node n2"><b>正式事实 F-31</b><small>病历已被调换</small></button><button class="node current"><b>当前段落 P-17</b><small>签名属于林默</small></button><button class="node n3"><b>开放伏笔 P-07</b><small>计划第 18 章回收</small></button><button class="node n4"><b>人物状态 C-01</b><small>目标：独自调查</small></button></div><aside class="structure-aside"><h2>一次修改，四个折面</h2><p>系统只展示真实依赖；锁定内容不会被 Agent 改写。</p><div class="impact"><span>正文段落</span><b>1</b></div><div class="impact"><span>正式事实候选</span><b>2</b></div><div class="impact"><span>人物状态</span><b>1</b></div><div class="impact"><span>开放伏笔</span><b>1</b></div><div class="impact"><span>锁定内容</span><b>0 处变化</b></div><button class="outline-button" style="margin-top:16px">收起结构图</button></aside></section>
+        <section class="lower"><div class="editor-column"><div class="editor-toolbar"><button class="tool">↶</button><button class="tool">↷</button><button class="tool active">正文</button><button class="tool"><b>B</b></button><button class="tool"><i>I</i></button><button class="tool">引用</button><span class="spacer"></span><span class="word-count">SCENE 02 / 1368 字</span></div><div class="manuscript-scroll"><article class="manuscript" contenteditable="true"><div class="scene-id">第三日 23:10 · 青岚病院</div><h1>被调换的病历</h1><p>封存档案室比林默记忆中的窄。两排铁柜把过道挤成一条缝，顶灯只亮了一半，剩下的灯管在雨声里断续嗡鸣。</p><p>他按目录找到第七柜。编号 94-17 的抽屉没有上锁，里面却不是陆遥的病历，而是一份三年前的设备报修单。</p><p>胶带下面压着半张复印纸，只剩签名栏完整。<span class="highlight">他认得那两个字。林默。不是相似的笔迹，也不是同名的人。</span></p></article></div><div class="agent-bar"><strong>Agent</strong><button>讨论</button><button>续写</button><button class="active">审校</button><button>修改</button><span class="spacer"></span><button class="gold-button">生成事实变更集 →</button></div></div><aside class="review-drawer"><div class="inspector-head"><strong>审校与证据</strong><span class="scene-id">1 BLOCK</span></div><div class="tabs"><button class="active">问题</button><button>证据</button><button>变更</button></div><section class="panel"><div class="evidence warning">动作依据不足：林默发现胶带之前没有可见或触觉铺垫。</div></section><section class="panel"><h3>建议修复范围</h3><div class="fact-row"><span>段落</span><b>P-15 至 P-17</b></div><div class="fact-row"><span>锁定</span><b>不影响场景 01</b></div><button class="outline-button">查看局部改写</button></section></aside></section>
+      </main>
+    </div>
+  </div>
+</body>
+</html>

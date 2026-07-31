@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>A · 全幅结构纸</title>
+  <link rel="stylesheet" href="_shared.css" />
+  <style>
+    .app { grid-template-rows: 52px minmax(0,1fr); }
+    .layout { grid-template-columns: var(--sidebar) minmax(0,1fr) var(--inspector); }
+    .workspace { display: grid; grid-template-rows: 108px 42px minmax(0,1fr) 50px; }
+    .fold-map { grid-row: 1; }
+    .fold-map::after { content:""; position:absolute; left:43%; top:0; bottom:0; width:1px; background:var(--gold-dark); }
+    .fold-map::before { content:"当前场景"; position:absolute; left:calc(43% - 26px); bottom:6px; z-index:3; padding:2px 5px; background:var(--gold); font:9px ui-monospace,monospace; }
+    .inspector .fold-preview { margin:16px; height:112px; border:1px solid var(--line); background:linear-gradient(145deg, transparent 0 45%, rgba(207,224,242,.8) 46% 51%, transparent 52%), linear-gradient(35deg, transparent 0 48%, rgba(185,182,174,.55) 49% 51%, transparent 52%); }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand"><span class="brand-mark"></span><div><strong>长篇创作台</strong><small>FOLD SYSTEM / 02</small></div></div>
+      <div class="crumb"><span>雾港来信</span><span>/</span><strong>第三章 · 雨夜病历</strong></div>
+      <div class="top-actions"><input class="search" aria-label="搜索" placeholder="搜索正文、事实或命令"/><span class="status">已保存</span><button class="icon-btn" aria-label="更多">···</button></div>
+    </header>
+    <div class="layout">
+      <aside class="sidebar">
+        <div class="project"><small>演示项目 · 悬疑</small><strong>雾港来信</strong></div>
+        <nav class="nav"><button>作品总览</button><button class="active">写作工作台 <b>02</b></button><button>章节规划</button><button>小说圣经</button><button>伏笔轨道 <b>04</b></button><button>连续性审校 <b>01</b></button></nav>
+        <div class="section-label"><span>第一部 · 潮痕</span><span>＋</span></div>
+        <div class="chapter-list"><button>01 没有寄出的信 <span>已提交</span></button><button>02 东楼名单 <span>已提交</span></button><button class="current">03 雨夜病历 <span>草稿</span></button><button>04 地下层 <span>待规划</span></button></div>
+      </aside>
+      <main class="workspace">
+        <div class="fold-map" aria-label="场景折叠图">
+          <button class="fold-cell locked"><i>LOCK</i><b>01 潜入病院</b><small>M-01 · 824 字</small></button>
+          <button class="fold-cell active"><i>OPEN</i><b>02 被调换的病历</b><small>V-02 · 1368 字</small></button>
+          <button class="fold-cell mountain"><b>03 巡楼者</b><small>M-03 · 待写</small></button>
+          <button class="fold-cell"><b>04 不再报警</b><small>V-04 · 420 字</small></button>
+        </div>
+        <div class="editor-toolbar"><button class="tool">↶</button><button class="tool">↷</button><button class="tool active">正文</button><button class="tool"><b>B</b></button><button class="tool"><i>I</i></button><button class="tool">引用</button><span class="spacer"></span><div class="fold-key"><span><i></i>山折</span><span><i class="valley"></i>谷折</span><span><i class="gold"></i>锁定</span></div><span class="word-count">本场景 1368 字</span></div>
+        <div class="manuscript-scroll"><article class="manuscript" contenteditable="true"><div class="scene-id">SCENE 02 / V-02 / 正在写</div><h1>被调换的病历</h1><p>封存档案室比林默记忆中的窄。两排铁柜把过道挤成一条缝，顶灯只亮了一半，剩下的灯管在雨声里断续嗡鸣。</p><p>他按目录找到第七柜。编号 94-17 的抽屉没有上锁，里面却不是陆遥的病历，而是一份三年前的设备报修单。纸张边缘很新，没有长期存放留下的黄斑。</p><p>走廊尽头传来钥匙碰撞的轻响。林默把报修单塞回原位，指尖碰到抽屉内侧一小块翘起的胶带。胶带下面压着半张复印纸，只剩签名栏完整。</p><p><span class="highlight">他认得那两个字。林默。不是相似的笔迹，也不是同名的人。</span>最后一笔向右上方挑起，和他每次仓促签收快递时一模一样。</p><p>脚步声在门外停下。林默关掉手电，第一次没有去摸手机。他知道自己不能报警，至少今晚不能。</p></article></div>
+        <div class="agent-bar"><strong>Agent</strong><button>讨论</button><button>规划</button><button>续写</button><button class="active">审校</button><button>修改</button><span class="spacer"></span><span class="word-count">当前场景关联 8 条正式事实</span><button class="gold-button">运行审校 →</button></div>
+      </main>
+      <aside class="inspector">
+        <div class="inspector-head"><strong>场景结构 / V-02</strong><button class="icon-btn">×</button></div>
+        <div class="tabs"><button class="active">上下文</button><button>Agent</button><button>历史</button></div>
+        <div class="fold-preview" aria-label="场景折叠关系预览"></div>
+        <section class="panel"><h3>场景约束</h3><div class="fact-row"><span>视角</span><b>林默 · 第三人称限知</b></div><div class="fact-row"><span>时间</span><b>第三日 23:10</b></div><div class="fact-row"><span>地点</span><b>青岚病院 · 封存档案室</b></div></section>
+        <section class="panel"><h3>目标与转折</h3><div class="fact-row"><span>目标</span><span>找到失踪者陆遥的原始病历</span></div><div class="fact-row"><span>转折</span><span>病历签名属于林默本人</span></div></section>
+        <section class="panel"><h3>结构响应</h3><div class="evidence">本场景推进“主角与三年前事故的关系”，并将人物目标从“报警求助”折叠为“独自调查”。</div></section>
+        <section class="panel"><h3>连续性</h3><div class="evidence warning">1 个阻断问题：林默发现胶带的动作缺少可见依据。</div></section>
+      </aside>
+    </div>
+  </div>
+</body>
+</html>

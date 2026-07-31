@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>C · 专注校样台</title>
+  <link rel="stylesheet" href="_shared.css" />
+  <style>
+    .app { grid-template-rows:52px minmax(0,1fr); }
+    .brand { width:196px; }
+    .layout { grid-template-columns:64px minmax(0,1fr); }
+    .mini-nav { display:flex; flex-direction:column; align-items:center; gap:8px; padding:10px 7px; background:#f1f2f0; border-right:1px solid var(--line); }
+    .mini-nav button { width:46px; height:44px; background:transparent; border:0; font:9px ui-monospace,monospace; }
+    .mini-nav button.active { background:var(--valley); clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%); }
+    .workspace { display:grid; grid-template-columns:minmax(0,1fr) 300px; min-width:0; min-height:0; }
+    .focus-editor { display:grid; grid-template-rows:42px minmax(0,1fr) 50px; min-width:0; min-height:0; }
+    .manuscript-scroll { position:relative; background:#eef0ed; }
+    .manuscript { width:min(820px,calc(100% - 56px)); padding-left:92px; padding-right:92px; }
+    .manuscript::before { content:"M-02"; position:absolute; margin-left:-64px; color:var(--gold-dark); font:10px ui-monospace,monospace; }
+    .crease-margin { position:absolute; top:20px; right:18px; bottom:20px; width:34px; display:grid; grid-template-rows:repeat(8,1fr); }
+    .crease-margin span { border-top:1px solid var(--valley-strong); transform:skewY(-28deg); }
+    .side-fold { display:grid; grid-template-rows:120px auto 1fr auto; min-height:0; overflow:auto; background:var(--paper); border-left:1px solid var(--ink); }
+    .side-structure { display:grid; grid-template-columns:repeat(3,1fr); border-bottom:1px solid var(--line); }
+    .side-structure div { padding:14px 10px; border-right:1px solid var(--line); clip-path:polygon(10px 0,100% 0,calc(100% - 10px) 100%,0 100%); }
+    .side-structure div:nth-child(2) { background:var(--valley); }
+    .side-structure b { display:block; font-size:11px; }
+    .side-structure small { display:block; margin-top:7px; color:var(--muted); font:9px ui-monospace,monospace; }
+    .side-title { padding:14px 16px; border-bottom:1px solid var(--line); }
+    .side-title strong { font-size:13px; }
+    .side-title small { display:block; margin-top:5px; color:var(--muted); font:10px ui-monospace,monospace; }
+    .review-items { padding:0 16px; }
+    .review-item { padding:15px 0; border-bottom:1px solid var(--line); }
+    .review-item b { font-size:11px; }
+    .review-item p { margin:6px 0 10px; color:var(--muted); font-size:11px; line-height:1.5; }
+    .review-item button { padding:0; color:var(--gold-dark); background:transparent; border:0; font-size:10px; font-weight:700; }
+    @media (max-width:900px) {
+      .layout { grid-template-columns:56px minmax(0,1fr) !important; }
+      .workspace { grid-template-columns:minmax(0,1fr); }
+      .side-fold { display:none; }
+      .mini-nav { padding-inline:4px; }
+      .mini-nav button { width:48px; min-height:48px; }
+      .manuscript { padding-left:24px; padding-right:24px; }
+      .crease-margin { display:none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar"><div class="brand"><span class="brand-mark"></span><div><strong>长篇创作台</strong><small>FOCUS PROOF</small></div></div><div class="crumb"><span>雾港来信 / 第三章</span><strong>被调换的病历</strong></div><div class="top-actions"><div class="fold-key"><span><i></i>山折</span><span><i class="valley"></i>谷折</span><span><i class="gold"></i>正式</span></div><span class="status">已保存</span><button class="outline-button">退出专注</button></div></header>
+    <div class="layout">
+      <nav class="mini-nav"><button>总览</button><button class="active">写作</button><button>规划</button><button>圣经</button><button>伏笔</button><span class="spacer"></span><button>设置</button></nav>
+      <main class="workspace">
+        <section class="focus-editor"><div class="editor-toolbar"><button class="tool">↶</button><button class="tool">↷</button><button class="tool active">正文</button><button class="tool"><b>B</b></button><button class="tool"><i>I</i></button><button class="tool">引用</button><span class="spacer"></span><span class="word-count">场景 02 / 1368 字 / 正式事实 v12</span></div><div class="manuscript-scroll"><article class="manuscript" contenteditable="true"><div class="scene-id">SCENE 02 · 第三日 23:10 · 青岚病院</div><h1>被调换的病历</h1><p>封存档案室比林默记忆中的窄。两排铁柜把过道挤成一条缝，顶灯只亮了一半，剩下的灯管在雨声里断续嗡鸣。</p><p>他按目录找到第七柜。编号 94-17 的抽屉没有上锁，里面却不是陆遥的病历，而是一份三年前的设备报修单。纸张边缘很新，没有长期存放留下的黄斑。</p><p>走廊尽头传来钥匙碰撞的轻响。林默把报修单塞回原位，指尖碰到抽屉内侧一小块翘起的胶带。胶带下面压着半张复印纸，只剩签名栏完整。</p><p><span class="highlight">他认得那两个字。林默。不是相似的笔迹，也不是同名的人。</span>最后一笔向右上方挑起，和他每次仓促签收快递时一模一样。</p><p>脚步声在门外停下。林默关掉手电，第一次没有去摸手机。他知道自己不能报警，至少今晚不能。</p></article><div class="crease-margin" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div></div><div class="agent-bar"><strong>Agent</strong><button>讨论</button><button>续写</button><button class="active">审校</button><button>局部修改</button><span class="spacer"></span><button class="gold-button">处理 1 个阻断问题 →</button></div></section>
+        <aside class="side-fold"><div class="side-structure"><div><b>01 潜入</b><small>LOCK</small></div><div><b>02 病历</b><small>OPEN</small></div><div><b>03 巡楼</b><small>NEXT</small></div></div><div class="side-title"><strong>页边审校</strong><small>只显示与当前段落有关的证据</small></div><div class="review-items"><div class="review-item"><b>阻断 · 动作依据不足</b><p>“指尖碰到胶带”此前没有照明或触觉铺垫，可能显得便利。</p><button>定位正文</button></div><div class="review-item"><b>正式事实 · 2 条</b><p>94-17 病历已被调换；复印纸签名与林默一致。</p><button>查看来源</button></div><div class="review-item"><b>开放伏笔 · P-07</b><p>只增加主角与事故的关联，不得在第 18 章前揭露真相。</p><button>查看轨道</button></div></div><section class="panel"><button class="outline-button">展开完整结构图 →</button></section></aside>
+      </main>
+    </div>
+  </div>
+</body>
+</html>
